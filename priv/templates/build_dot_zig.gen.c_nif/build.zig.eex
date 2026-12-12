@@ -16,7 +16,7 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     // Get ERTS_INCLUDE_DIR from the env populated by :build_dot_zig
-    const erts_include_dir = std.process.getEnvVarOwned(b.allocator, "ERTS_INCLUDE_DIR") catch blk: {
+    const erts_include_dir = b.graph.environ_map.get("ERTS_INCLUDE_DIR") orelse blk: {
         // Fallback to extracting it from the erlang shell so it's possible to
         // execute zig build manually
         const argv = [_][]const u8{
@@ -37,17 +37,18 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .link_libc = true,
     });
+    mod.addCSourceFile(.{
+        .file = b.path("<%= nif.library_file %>"),
+        // Here you can pass a comma separated list of C flags, e.g. `&.{"-std=c17", ...}`
+        .flags = &.{},
+    });
+    mod.addSystemIncludePath(.{ .cwd_relative = erts_include_dir });
+
     const lib = b.addLibrary(.{
         .name = "<%= nif.library %>",
         .root_module = mod,
         .linkage = .dynamic,
     });
-    lib.addCSourceFile(.{
-        .file = .{ .src_path = .{ .owner = b, .sub_path = "<%= nif.library_file %>" } },
-        // Here you can pass a comma separated list of C flags, e.g. `&.{"-std=c17", ...}`
-        .flags = &.{},
-    });
-    lib.addSystemIncludePath(.{ .cwd_relative = erts_include_dir });
     // This is needed to avoid errors on MacOS when loading the NIF
     lib.linker_allow_shlib_undefined = true;
 
