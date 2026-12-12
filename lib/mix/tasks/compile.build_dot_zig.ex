@@ -23,7 +23,7 @@ defmodule Mix.Tasks.Compile.BuildDotZig do
     * `:install_zig` - (binary or boolean) determines if a Zig installation should be automatically
     downloaded and installed locally in the build directory. If `false`, no Zig installation is
     downloaded. If `true` (default), the latest Zig stable version is downloaded. Otherwise, it's
-    possible to pass a specific Zig version, e.g. `install_zig: "0.15.1"`.
+    possible to pass a specific Zig version, e.g. `install_zig: "0.16.0"`.
 
     > ### Zig version support {: .warning }
     >
