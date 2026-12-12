@@ -1,7 +1,7 @@
 defmodule BuildDotZig.Compiler do
   alias BuildDotZig.ZigInstaller
 
-  @latest_stable_zig "0.17.0"
+  @latest_stable_zig "0.17.1"
 
   def compile do
     config = Mix.Project.config()
