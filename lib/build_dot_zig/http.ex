@@ -2,15 +2,15 @@ defmodule BuildDotZig.HTTP do
   @moduledoc false
 
   # Extremely minimal HTTP client to download the Zig build index and compiler using :httpc
-  def get(url) do
-    request_timeout = 60_000 * 5
-    request_connect_timeout = 30_000
+  def get(url, opts \\ []) do
+    request_timeout = Keyword.get(opts, :timeout, 60_000 * 5)
+    request_connect_timeout = Keyword.get(opts, :connect_timeout, 30_000)
 
     http_opts = build_http_opts(request_timeout, request_connect_timeout)
-    opts = [body_format: :binary]
+    httpc_opts = [body_format: :binary]
     request = {url, []}
 
-    case :httpc.request(:get, request, http_opts, opts) do
+    case :httpc.request(:get, request, http_opts, httpc_opts) do
       {:ok, {{_version, status, _reason}, headers, body}} ->
         {:ok, %{status: status, headers: headers, body: body}}
 
